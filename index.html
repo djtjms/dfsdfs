@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banglay Sikhun - AI Agent Dashboard</title>
+    <meta name="description" content="AI-powered Bengali learning platform with multiple AI agents">
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        .dark .glass-effect {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 transition-colors duration-300">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // AI Agent Manager Class
+        class AIAgentManager {
+            constructor() {
+                this.agents = {
+                    'gpt-4': {
+                        name: 'GPT-4',
+                        endpoint: 'https://api.openai.com/v1/chat/completions',
+                        apiKey: '', // Will be set from environment
+                        model: 'gpt-4',
+                        maxTokens: 2048,
+                        temperature: 0.7
+                    },
+                    'claude-3': {
+                        name: 'Claude-3',
+                        endpoint: 'https://api.anthropic.com/v1/messages',
+                        apiKey: '',
+                        model: 'claude-3-sonnet-20240229',
+                        maxTokens: 2048,
+                        temperature: 0.7
+                    },
+                    'gemini': {
+                        name: 'Gemini',
+                        endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent',
+                        apiKey: '',
+                        model: 'gemini-pro',
+                        maxTokens: 2048,
+                        temperature: 0.7
+                    },
+                    'bengali-specialist': {
+                        name: 'Bengali Specialist',
+                        endpoint: 'https://api.openai.com/v1/chat/completions',
+                        apiKey: '',
+                        model: 'gpt-4',
+                        maxTokens: 2048,
+                        temperature: 0.5,
+                        systemPrompt: 'You are a Bengali language specialist. Always respond in Bengali and help users learn Bengali.',
+                        language: 'bn'
+                    }
+                };
+                this.conversationHistory = [];
+                this.rateLimiter = new Map();
+            }
+
+            // Route message to appropriate AI model
+            async routeMessage(message, targetAgent = 'auto', userId = 'default') {
+                try {
+                    // Check rate limiting
+                    if (!this.checkRateLimit(userId)) {
+                        throw new Error('Rate limit exceeded. Please try again later.');
+                    }
+
+                    // Auto-select agent based on message content
+                    const agent = targetAgent === 'auto' ? this.selectOptimalAgent(message) : targetAgent;
+                    
+                    // Add to conversation history
+                    this.addToHistory(userId, message, 'user');
+
+                    // Get response from selected agent
+                    const response = await this.getAgentResponse(agent, message, userId);
+                    
+                    // Add response to history
+                    this.addToHistory(userId, response, 'assistant', agent);
+
+                    return {
+                        response,
+                        agent,
+                        timestamp: new Date().toISOString(),
+                        conversationId: this.getConversationId(userId)
+                    };
+                } catch (error) {
+                    console.error('Error routing message:', error);
+                    throw error;
+                }
+            }
+
+            // Select optimal agent based on message content
+            selectOptimalAgent(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // Check for Bengali content
+                if (this.containsBengali(lowerMessage)) {
+                    return 'bengali-specialist';
+                }
+                
+                // Check for technical content
+                if (this.isTechnicalQuery(lowerMessage)) {
+                    return 'claude-3';
+                }
+                
+                // Check for creative content
+                if (this.isCreativeQuery(lowerMessage)) {
+                    return 'gemini';
+                }
+                
+                // Default to GPT-4
+                return 'gpt-4';
+            }
+
+            // Check if message contains Bengali characters
+            containsBengali(text) {
+                const bengaliRegex = /[\u0980-\u09FF]/;
+                return bengaliRegex.test(text);
+            }
+
+            // Check if message is technical
+            isTechnicalQuery(text) {
+                const technicalKeywords = ['code', 'programming', 'algorithm', 'data structure', 'api', 'debug', 'error'];
+                return technicalKeywords.some(keyword => text.includes(keyword));
+            }
+
+            // Check if message is creative
+            isCreativeQuery(text) {
+                const creativeKeywords = ['write', 'story', 'poem', 'creative', 'imagine', 'create'];
+                return creativeKeywords.some(keyword => text.includes(keyword));
+            }
+
+            // Get response from specific agent
+            async getAgentResponse(agentId, message, userId) {
+                const agent = this.agents[agentId];
+                if (!agent) {
+                    throw new Error(`Agent ${agentId} not found`);
+                }
+
+                // Simulate API call (in real implementation, this would call actual APIs)
+                return this.simulateAgentResponse(agentId, message, agent);
+            }
+
+            // Simulate agent responses (for demo purposes)
+            simulateAgentResponse(agentId, message, agent) {
+                const responses = {
+                    'gpt-4': `As GPT-4, I understand: "${message}". Here's my response: I can help you with a wide range of topics using my advanced reasoning capabilities.`,
+                    'claude-3': `Claude-3 here! I see you're asking about: "${message}". Let me provide a thoughtful and safe response with careful analysis.`,
+                    'gemini': `Gemini responding to: "${message}". As a multimodal AI, I can help with creative tasks, visual understanding, and complex reasoning.`,
+                    'bengali-specialist': `আমি বাংলা বিশেষজ্ঞ। আপনি বলেছেন: "${message}"। আমি আপনাকে বাংলা ভাষা শিখতে এবং বাংলায় যোগাযোগ করতে সাহায্য করতে পারি।`
+                };
+
+                return responses[agentId] || `I understand: "${message}". Let me help you with that.`;
+            }
+
+            // Add message to conversation history
+            addToHistory(userId, message, role, agent = null) {
+                const conversationId = this.getConversationId(userId);
+                if (!this.conversationHistory[conversationId]) {
+                    this.conversationHistory[conversationId] = [];
+                }
+                
+                this.conversationHistory[conversationId].push({
+                    role,
+                    content: message,
+                    timestamp: new Date().toISOString(),
+                    agent
+                });
+
+                // Keep only last 50 messages to prevent memory issues
+                if (this.conversationHistory[conversationId].length > 50) {
+                    this.conversationHistory[conversationId] = this.conversationHistory[conversationId].slice(-50);
+                }
+            }
+
+            // Get conversation history
+            getConversationHistory(userId) {
+                const conversationId = this.getConversationId(userId);
+                return this.conversationHistory[conversationId] || [];
+            }
+
+            // Get conversation ID for user
+            getConversationId(userId) {
+                return `conversation_${userId}`;
+            }
+
+            // Check rate limiting
+            checkRateLimit(userId) {
+                const now = Date.now();
+                const windowMs = 60000; // 1 minute window
+                const maxRequests = 10; // Max 10 requests per minute
+
+                if (!this.rateLimiter.has(userId)) {
+                    this.rateLimiter.set(userId, { count: 1, windowStart: now });
+                    return true;
+                }
+
+                const userLimit = this.rateLimiter.get(userId);
+                
+                if (now - userLimit.windowStart > windowMs) {
+                    // Reset window
+                    this.rateLimiter.set(userId, { count: 1, windowStart: now });
+                    return true;
+                }
+
+                if (userLimit.count >= maxRequests) {
+                    return false;
+                }
+
+                userLimit.count++;
+                return true;
+            }
+
+            // Export conversation
+            exportConversation(userId, format = 'json') {
+                const history = this.getConversationHistory(userId);
+                
+                if (format === 'json') {
+                    return JSON.stringify(history, null, 2);
+                } else if (format === 'text') {
+                    return history.map(msg => `${msg.role.toUpperCase()}: ${msg.content}`).join('\n');
+                } else if (format === 'csv') {
+                    const headers = 'Role,Content,Timestamp,Agent\n';
+                    const rows = history.map(msg => 
+                        `${msg.role},"${msg.content}",${msg.timestamp},${msg.agent || 'N/A'}`
+                    ).join('\n');
+                    return headers + rows;
+                }
+                
+                return history;
+            }
+
+            // Clear conversation history
+            clearConversation(userId) {
+                const conversationId = this.getConversationId(userId);
+                this.conversationHistory[conversationId] = [];
+            }
+
+            // Get available agents
+            getAvailableAgents() {
+                return Object.keys(this.agents).map(id => ({
+                    id,
+                    name: this.agents[id].name,
+                    description: this.getAgentDescription(id)
+                }));
+            }
+
+            // Get agent description
+            getAgentDescription(agentId) {
+                const descriptions = {
+                    'gpt-4': 'OpenAI\'s most advanced model for general purpose tasks',
+                    'claude-3': 'Anthropic\'s model excellent for technical and analytical tasks',
+                    'gemini': 'Google\'s multimodal AI great for creative and visual tasks',
+                    'bengali-specialist': 'Specialized in Bengali language and culture'
+                };
+                return descriptions[agentId] || 'AI Assistant';
+            }
+        }
+
+        // Initialize AI Agent Manager
+        const aiAgentManager = new AIAgentManager();
+
+        // Real-time Collaboration Manager
+        class CollaborationManager {
+            constructor() {
+                this.websocket = null;
+                this.collaborators = new Map();
+                this.isConnected = false;
+                this.reconnectAttempts = 0;
+                this.maxReconnectAttempts = 5;
+                this.reconnectDelay = 1000;
+                this.callbacks = {
+                    onUserJoin: null,
+                    onUserLeave: null,
+                    onMessage: null,
+                    onTyping: null,
+                    onConnectionChange: null
+                };
+            }
+
+            // Connect to collaboration server
+            connect(userId, roomId = 'default') {
+                try {
+                    // Simulate WebSocket connection (in real implementation, this would connect to actual server)
+                    this.simulateConnection(userId, roomId);
+                    this.isConnected = true;
+                    this.reconnectAttempts = 0;
+                    
+                    if (this.callbacks.onConnectionChange) {
+                        this.callbacks.onConnectionChange(true);
+                    }
+                    
+                    console.log('Collaboration connected');
+                } catch (error) {
+                    console.error('Failed to connect to collaboration server:', error);
+                    this.handleConnectionError();
+                }
+            }
+
+            // Simulate connection (for demo purposes)
+            simulateConnection(userId, roomId) {
+                // Add current user
+                this.collaborators.set(userId, {
+                    id: userId,
+                    name: `User ${userId}`,
+                    avatar: '👤',
+                    status: 'online',
+                    isTyping: false,
+                    lastSeen: new Date().toISOString()
+                });
+
+                // Simulate other users joining
+                setTimeout(() => {
+                    this.simulateUserJoin('user2', 'Alice', '👩');
+                }, 2000);
+
+                setTimeout(() => {
+                    this.simulateUserJoin('user3', 'Bob', '👨');
+                }, 4000);
+            }
+
+            // Simulate user joining
+            simulateUserJoin(userId, name, avatar) {
+                const user = {
+                    id: userId,
+                    name: name,
+                    avatar: avatar,
+                    status: 'online',
+                    isTyping: false,
+                    lastSeen: new Date().toISOString()
+                };
+                
+                this.collaborators.set(userId, user);
+                
+                if (this.callbacks.onUserJoin) {
+                    this.callbacks.onUserJoin(user);
+                }
+            }
+
+            // Disconnect from collaboration server
+            disconnect() {
+                if (this.websocket) {
+                    this.websocket.close();
+                    this.websocket = null;
+                }
+                
+                this.isConnected = false;
+                this.collaborators.clear();
+                
+                if (this.callbacks.onConnectionChange) {
+                    this.callbacks.onConnectionChange(false);
+                }
+                
+                console.log('Collaboration disconnected');
+            }
+
+            // Send message to all collaborators
+            sendMessage(message, userId) {
+                if (!this.isConnected) {
+                    console.warn('Not connected to collaboration server');
+                    return;
+                }
+
+                // Simulate sending message
+                const messageData = {
+                    id: Date.now(),
+                    userId: userId,
+                    text: message,
+                    timestamp: new Date().toISOString(),
+                    type: 'message'
+                };
+
+                if (this.callbacks.onMessage) {
+                    this.callbacks.onMessage(messageData);
+                }
+
+                // Simulate other users responding
+                this.simulateCollaboratorResponse(message, userId);
+            }
+
+            // Simulate collaborator responses
+            simulateCollaboratorResponse(originalMessage, senderId) {
+                const collaborators = Array.from(this.collaborators.values()).filter(u => u.id !== senderId);
+                
+                if (collaborators.length > 0 && Math.random() > 0.7) {
+                    const responder = collaborators[Math.floor(Math.random() * collaborators.length)];
+                    
+                    setTimeout(() => {
+                        const responseMessage = `I agree with the message about "${originalMessage.substring(0, 30)}..."`;
+                        this.sendMessage(responseMessage, responder.id);
+                    }, 3000 + Math.random() * 2000);
+                }
+            }
+
+            // Send typing indicator
+            sendTyping(isTyping, userId) {
+                if (!this.isConnected) return;
+
+                const user = this.collaborators.get(userId);
+                if (user) {
+                    user.isTyping = isTyping;
+                    
+                    if (this.callbacks.onTyping) {
+                        this.callbacks.onTyping(user);
+                    }
+                }
+            }
+
+            // Get all collaborators
+            getCollaborators() {
+                return Array.from(this.collaborators.values());
+            }
+
+            // Get collaborator by ID
+            getCollaborator(userId) {
+                return this.collaborators.get(userId);
+            }
+
+            // Set callback functions
+            on(event, callback) {
+                if (this.callbacks.hasOwnProperty(event)) {
+                    this.callbacks[event] = callback;
+                }
+            }
+
+            // Handle connection errors
+            handleConnectionError() {
+                this.isConnected = false;
+                
+                if (this.callbacks.onConnectionChange) {
+                    this.callbacks.onConnectionChange(false);
+                }
+
+                // Attempt reconnection
+                if (this.reconnectAttempts < this.maxReconnectAttempts) {
+                    this.reconnectAttempts++;
+                    console.log(`Attempting reconnection ${this.reconnectAttempts}/${this.maxReconnectAttempts}`);
+                    
+                    setTimeout(() => {
+                        this.connect('default-user', 'default-room');
+                    }, this.reconnectDelay * this.reconnectAttempts);
+                }
+            }
+
+            // Get connection status
+            getConnectionStatus() {
+                return {
+                    isConnected: this.isConnected,
+                    collaboratorsCount: this.collaborators.size,
+                    reconnectAttempts: this.reconnectAttempts
+                };
+            }
+        }
+
+        // Initialize Collaboration Manager
+        const collaborationManager = new CollaborationManager();
+
+        // Language Context
+        const LanguageContext = React.createContext();
+        
+        const translations = {
+            en: {
+                welcome: "Welcome to Banglay Sikhun",
+                subtitle: "AI Agent Dashboard",
+                language: "Language",
+                theme: "Theme",
+                chat: "Chat",
+                settings: "Settings",
+                dark: "Dark",
+                light: "Light",
+                bengali: "Bengali",
+                english: "English"
+            },
+            bn: {
+                welcome: "বাংলায় শিখুন স্বাগতম",
+                subtitle: "এআই এজেন্ট ড্যাশবোর্ড",
+                language: "ভাষা",
+                theme: "থিম",
+                chat: "চ্যাট",
+                settings: "সেটিংস",
+                dark: "ডার্ক",
+                light: "লাইট",
+                bengali: "বাংলা",
+                english: "ইংরেজি"
+            }
+        };
+
+        // Language Provider
+        function LanguageProvider({ children }) {
+            const [language, setLanguage] = useState('en');
+            
+            const toggleLanguage = () => {
+                setLanguage(prev => prev === 'en' ? 'bn' : 'en');
+            };
+            
+            return (
+                <LanguageContext.Provider value={{ language, toggleLanguage, translations: translations[language] }}>
+                    {children}
+                </LanguageContext.Provider>
+            );
+        }
+
+        // Theme Context
+        const ThemeContext = React.createContext();
+        
+        function ThemeProvider({ children }) {
+            const [isDark, setIsDark] = useState(false);
+            
+            useEffect(() => {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark') {
+                    setIsDark(true);
+                    document.documentElement.classList.add('dark');
+                }
+            }, []);
+            
+            const toggleTheme = () => {
+                setIsDark(prev => {
+                    const newTheme = !prev;
+                    if (newTheme) {
+                        document.documentElement.classList.add('dark');
+                        localStorage.setItem('theme', 'dark');
+                    } else {
+                        document.documentElement.classList.remove('dark');
+                        localStorage.setItem('theme', 'light');
+                    }
+                    return newTheme;
+                });
+            };
+            
+            return (
+                <ThemeContext.Provider value={{ isDark, toggleTheme }}>
+                    {children}
+                </ThemeContext.Provider>
+            );
+        }
+
+        // Header Component
+        function Header() {
+            const { language, toggleLanguage, translations } = React.useContext(LanguageContext);
+            const { isDark, toggleTheme } = React.useContext(ThemeContext);
+            
+            return (
+                <header className="glass-effect rounded-lg p-4 mb-6">
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
+                                {translations.welcome}
+                            </h1>
+                            <p className="text-gray-600 dark:text-gray-300">
+                                {translations.subtitle}
+                            </p>
+                        </div>
+                        <div className="flex gap-4">
+                            {/* Language Toggle */}
+                            <button
+                                onClick={toggleLanguage}
+                                className="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+                            >
+                                {language === 'en' ? 'বাংলা' : 'English'}
+                            </button>
+                            
+                            {/* Theme Toggle */}
+                            <button
+                                onClick={toggleTheme}
+                                className="px-4 py-2 rounded-lg bg-purple-500 text-white hover:bg-purple-600 transition-colors"
+                            >
+                                {isDark ? '☀️' : '🌙'}
+                            </button>
+                        </div>
+                    </div>
+                </header>
+            );
+        }
+
+        // Sidebar Component
+        function Sidebar() {
+            const { translations } = React.useContext(LanguageContext);
+            
+            return (
+                <aside className="glass-effect rounded-lg p-4 w-64">
+                    <nav className="space-y-2">
+                        <a href="#" className="block px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition-colors">
+                            {translations.chat}
+                        </a>
+                        <a href="#" className="block px-4 py-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            {translations.settings}
+                        </a>
+                    </nav>
+                </aside>
+            );
+        }
+
+        // Collaboration Panel Component
+        const CollaborationPanel = () => {
+            const [collaborators, setCollaborators] = useState([]);
+            const [isConnected, setIsConnected] = useState(false);
+            const [showPanel, setShowPanel] = useState(true);
+
+            useEffect(() => {
+                // Set up collaboration callbacks
+                collaborationManager.on('onConnectionChange', (connected) => {
+                    setIsConnected(connected);
+                });
+
+                collaborationManager.on('onUserJoin', (user) => {
+                    setCollaborators(prev => [...prev.filter(u => u.id !== user.id), user]);
+                });
+
+                collaborationManager.on('onUserLeave', (userId) => {
+                    setCollaborators(prev => prev.filter(u => u.id !== userId));
+                });
+
+                collaborationManager.on('onTyping', (user) => {
+                    setCollaborators(prev => prev.map(u => 
+                        u.id === user.id ? { ...u, isTyping: user.isTyping } : u
+                    ));
+                });
+
+                // Connect to collaboration server
+                collaborationManager.connect('user1', 'main-room');
+
+                return () => {
+                    collaborationManager.disconnect();
+                };
+            }, []);
+
+            const connectionStatus = collaborationManager.getConnectionStatus();
+
+            return (
+                <div className={`fixed right-0 top-20 bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg border border-white/20 dark:border-gray-700/20 rounded-l-lg shadow-lg transition-transform duration-300 ${showPanel ? 'translate-x-0' : 'translate-x-full'}`}>
+                    <button
+                        onClick={() => setShowPanel(!showPanel)}
+                        className="absolute left-0 top-1/2 transform -translate-x-full -translate-y-1/2 bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-l-lg shadow-lg"
+                    >
+                        {showPanel ? '→' : '←'}
+                    </button>
+
+                    <div className="p-4 w-64">
+                        <div className="flex items-center justify-between mb-4">
+                            <h4 className="text-sm font-semibold text-gray-800 dark:text-white">
+                                Team Collaboration
+                            </h4>
+                            <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+                        </div>
+
+                        <div className="mb-4">
+                            <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+                                <span>Online ({connectionStatus.collaboratorsCount})</span>
+                                <span className={`px-2 py-1 rounded text-xs ${isConnected ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                    {isConnected ? 'Connected' : 'Disconnected'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            {collaborators.map(collaborator => (
+                                <div key={collaborator.id} className="flex items-center space-x-3 p-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <div className="relative">
+                                        <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm">
+                                            {collaborator.avatar}
+                                        </div>
+                                        <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-white dark:border-gray-800 ${
+                                            collaborator.status === 'online' ? 'bg-green-500' : 'bg-gray-400'
+                                        }`} />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-medium text-gray-800 dark:text-white truncate">
+                                            {collaborator.name}
+                                        </p>
+                                        {collaborator.isTyping && (
+                                            <p className="text-xs text-blue-600 dark:text-blue-400 animate-pulse">
+                                                typing...
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {collaborators.length === 0 && (
+                            <div className="text-center py-4 text-gray-500 dark:text-gray-400 text-sm">
+                                No collaborators online
+                            </div>
+                        )}
+
+                        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <button
+                                onClick={() => collaborationManager.connect('user1', 'main-room')}
+                                disabled={isConnected}
+                                className="w-full px-3 py-2 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white text-sm rounded-lg transition-colors"
+                            >
+                                {isConnected ? 'Connected' : 'Connect'}
+                            </button>
+                        </div>
+                </div>
+
+                {/* Collaboration Panel */}
+                <CollaborationPanel />
+            </div>
+            );
+        };
+        function Chat() {
+            const { translations } = React.useContext(LanguageContext);
+            const [messages, setMessages] = useState([
+                { id: 1, text: "Hello! How can I help you today?", sender: "ai", timestamp: new Date() },
+                { id: 2, text: "I want to learn Bengali.", sender: "user", timestamp: new Date() }
+            ]);
+            const [inputMessage, setInputMessage] = useState("");
+            const [selectedAgent, setSelectedAgent] = useState("auto");
+            const [isTyping, setIsTyping] = useState(false);
+            const [error, setError] = useState(null);
+            const [isOnline, setIsOnline] = useState(navigator.onLine);
+            const [isListening, setIsListening] = useState(false);
+            const [isSpeaking, setIsSpeaking] = useState(false);
+            const [speechRecognition, setSpeechRecognition] = useState(null);
+            const [speechSynthesis, setSpeechSynthesis] = useState(null);
+
+            // Handle online/offline status
+            useEffect(() => {
+                const handleOnline = () => {
+                    setIsOnline(true);
+                    setError(null);
+                };
+                
+                const handleOffline = () => {
+                    setIsOnline(false);
+                    setError('You are currently offline. Some features may be limited.');
+                };
+
+                window.addEventListener('online', handleOnline);
+                window.addEventListener('offline', handleOffline);
+
+                return () => {
+                    window.removeEventListener('online', handleOnline);
+                    window.removeEventListener('offline', handleOffline);
+                };
+            }, []);
+
+            // Initialize speech recognition
+            useEffect(() => {
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    const recognition = new SpeechRecognition();
+                    
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+                    recognition.lang = 'bn-BD'; // Bengali language support
+                    
+                    recognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript;
+                        setInputMessage(prev => prev + ' ' + transcript);
+                        setIsListening(false);
+                    };
+                    
+                    recognition.onerror = (event) => {
+                        console.error('Speech recognition error:', event.error);
+                        setError('Speech recognition failed: ' + event.error);
+                        setIsListening(false);
+                    };
+                    
+                    recognition.onend = () => {
+                        setIsListening(false);
+                    };
+                    
+                    setSpeechRecognition(recognition);
+                }
+                
+                // Initialize speech synthesis
+                if ('speechSynthesis' in window) {
+                    setSpeechSynthesis(window.speechSynthesis);
+                }
+            }, []);
+
+            // Send typing indicator
+            useEffect(() => {
+                const userId = 'user1'; // Current user ID
+                
+                if (inputMessage.trim()) {
+                    collaborationManager.sendTyping(true, userId);
+                } else {
+                    collaborationManager.sendTyping(false, userId);
+                }
+
+                const typingTimer = setTimeout(() => {
+                    collaborationManager.sendTyping(false, userId);
+                }, 1000);
+
+                return () => clearTimeout(typingTimer);
+            }, [inputMessage]);
+
+            const agents = [
+                { id: "auto", name: "Auto Select", color: "bg-gray-500" },
+                ...aiAgentManager.getAvailableAgents().map(agent => ({
+                    id: agent.id,
+                    name: agent.name,
+                    color: agent.id === "gpt-4" ? "bg-green-500" :
+                           agent.id === "claude-3" ? "bg-blue-500" :
+                           agent.id === "gemini" ? "bg-purple-500" : "bg-orange-500"
+                }))
+            ];
+
+            const sendMessage = async () => {
+                if (!inputMessage.trim()) return;
+                
+                // Check if offline
+                if (!isOnline) {
+                    setError('You are currently offline. Messages will be sent when connection is restored.');
+                    // Still add the message locally for offline mode
+                    const newMessage = {
+                        id: messages.length + 1,
+                        text: inputMessage,
+                        sender: "user",
+                        timestamp: new Date()
+                    };
+                    setMessages(prev => [...prev, newMessage]);
+                    setInputMessage("");
+                    return;
+                }
+
+                setError(null);
+                const newMessage = {
+                    id: messages.length + 1,
+                    text: inputMessage,
+                    sender: "user",
+                    timestamp: new Date()
+                };
+                setMessages(prev => [...prev, newMessage]);
+                setInputMessage("");
+                setIsTyping(true);
+
+                try {
+                    const response = await aiAgentManager.routeMessage(inputMessage, selectedAgent);
+                    const aiResponse = {
+                        id: messages.length + 2,
+                        text: response.response,
+                        sender: "ai",
+                        timestamp: new Date(response.timestamp),
+                        agent: response.agent
+                    };
+                    setMessages(prev => [...prev, aiResponse]);
+                } catch (err) {
+                    setError(err.message || "Failed to get response from AI agent");
+                    console.error("Error sending message:", err);
+                } finally {
+                    setIsTyping(false);
+                }
+            };
+
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            };
+
+            const exportConversation = (format = 'json') => {
+                try {
+                    const exported = aiAgentManager.exportConversation('default', format);
+                    const blob = new Blob([exported], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `conversation_${new Date().toISOString().split('T')[0]}.${format}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                } catch (err) {
+                    console.error('Error exporting conversation:', err);
+                    setError('Failed to export conversation');
+                }
+            };
+
+            const clearChat = () => {
+                aiAgentManager.clearConversation('default');
+                setMessages([]);
+                setError(null);
+            };
+
+            // Voice control functions
+            const startListening = () => {
+                if (!speechRecognition) {
+                    setError('Speech recognition not supported in your browser');
+                    return;
+                }
+                
+                try {
+                    setIsListening(true);
+                    speechRecognition.start();
+                } catch (err) {
+                    console.error('Failed to start speech recognition:', err);
+                    setError('Failed to start speech recognition');
+                    setIsListening(false);
+                }
+            };
+
+            const stopListening = () => {
+                if (speechRecognition) {
+                    speechRecognition.stop();
+                    setIsListening(false);
+                }
+            };
+
+            const speakText = (text) => {
+                if (!speechSynthesis) {
+                    console.warn('Speech synthesis not supported');
+                    return;
+                }
+                
+                // Cancel any ongoing speech
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'bn-BD'; // Bengali language
+                utterance.rate = 0.8; // Slower rate for better clarity
+                utterance.pitch = 1.0;
+                
+                utterance.onstart = () => setIsSpeaking(true);
+                utterance.onend = () => setIsSpeaking(false);
+                utterance.onerror = () => setIsSpeaking(false);
+                
+                speechSynthesis.speak(utterance);
+            };
+
+            const toggleSpeech = (text) => {
+                if (isSpeaking) {
+                    speechSynthesis.cancel();
+                    setIsSpeaking(false);
+                } else {
+                    speakText(text);
+                }
+            };
+
+            return (
+                <div className="flex flex-col h-full">
+                    {/* Connection Status */}
+                    <div className={`mb-3 p-2 rounded-lg text-sm flex items-center justify-between ${
+                        isOnline 
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' 
+                            : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                    }`}>
+                        <span className="flex items-center">
+                            <span className={`w-2 h-2 rounded-full mr-2 ${
+                                isOnline ? 'bg-green-500' : 'bg-red-500'
+                            }`}></span>
+                            {isOnline ? 'Online' : 'Offline'}
+                        </span>
+                        {!isOnline && (
+                            <span className="text-xs">Some features may be limited</span>
+                        )}
+                    </div>
+                    
+                    {/* Agent Selector */}
+                    <div className="mb-4">
+                        <div className="flex justify-between items-center mb-2">
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Select AI Agent:
+                            </label>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={clearChat}
+                                    className="px-3 py-1 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
+                                    title="Clear Chat"
+                                >
+                                    🗑️
+                                </button>
+                                <div className="relative group">
+                                    <button className="px-3 py-1 text-sm bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors">
+                                        📥
+                                    </button>
+                                    <div className="absolute right-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                                        <button
+                                            onClick={() => exportConversation('json')}
+                                            className="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                                        >
+                                            Export as JSON
+                                        </button>
+                                        <button
+                                            onClick={() => exportConversation('text')}
+                                            className="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                                        >
+                                            Export as Text
+                                        </button>
+                                        <button
+                                            onClick={() => exportConversation('csv')}
+                                            className="block w-full text-left px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                                        >
+                                            Export as CSV
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex gap-2 flex-wrap">
+                            {agents.map(agent => (
+                                <button
+                                    key={agent.id}
+                                    onClick={() => setSelectedAgent(agent.id)}
+                                    className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+                                        selectedAgent === agent.id 
+                                            ? `${agent.color} text-white` 
+                                            : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                                    }`}
+                                >
+                                    {agent.name}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Messages */}
+                    <div className="flex-1 overflow-y-auto mb-4 space-y-3 max-h-96">
+                        {messages.map(message => (
+                            <div
+                                key={message.id}
+                                className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                            >
+                                <div
+                                    className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg relative group ${
+                                        message.sender === 'user'
+                                            ? 'bg-blue-500 text-white'
+                                            : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-white'
+                                    }`}
+                                >
+                                    <p className="text-sm">{message.text}</p>
+                                    <p className="text-xs mt-1 opacity-70">
+                                        {message.timestamp.toLocaleTimeString()}
+                                        {message.agent && ` • ${message.agent}`}
+                                    </p>
+                                    {message.sender === 'ai' && (
+                                        <button 
+                                            onClick={() => toggleSpeech(message.text)}
+                                            className="absolute -right-8 top-1/2 -translate-y-1/2 p-1 rounded-full bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity"
+                                            title={isSpeaking ? "Stop speaking" : "Read aloud"}
+                                        >
+                                            {isSpeaking ? '⏹️' : '🔊'}
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                    ))}
+                    
+                    {error && (
+                        <div className="flex items-start space-x-3">
+                            <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white text-sm">
+                                ⚠️
+                            </div>
+                            <div className="bg-red-100 text-red-800 p-3 rounded-lg max-w-md">
+                                <p className="text-sm">{error}</p>
+                            </div>
+                        </div>
+                    )}
+                    
+                    {isTyping && (
+                        <div className="flex items-start space-x-3">
+                            <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm animate-pulse">
+                                🤖
+                            </div>
+                            <div className="bg-blue-100 text-blue-800 p-3 rounded-lg max-w-md">
+                                <p className="text-sm italic">AI agent is thinking...</p>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                    {/* Input */}
+                    <div className="flex items-center gap-2">
+                        <textarea
+                            value={inputMessage}
+                            onChange={(e) => setInputMessage(e.target.value)}
+                            onKeyPress={handleKeyPress}
+                            placeholder="Type your message..."
+                            className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white resize-none"
+                            rows="2"
+                        />
+                        <button
+                            onClick={isListening ? stopListening : startListening}
+                            className={`px-3 py-2 rounded-lg transition-colors ${
+                                isListening 
+                                    ? 'bg-red-500 text-white hover:bg-red-600 animate-pulse' 
+                                    : 'bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                            }`}
+                            title={isListening ? "Stop listening" : "Start listening"}
+                        >
+                            {isListening ? '...' : '🎤'}
+                        </button>
+                        <button
+                            onClick={sendMessage}
+                            disabled={!inputMessage.trim()}
+                            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                        >
+                            Send
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Main Dashboard Component
+        function Dashboard() {
+            const { translations } = React.useContext(LanguageContext);
+            const [activeTab, setActiveTab] = useState('agents');
+            
+            return (
+                <main className="flex-1 glass-effect rounded-lg p-6">
+                    <div className="mb-6">
+                        <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+                            {translations.welcome}
+                        </h2>
+                        
+                        {/* Tab Navigation */}
+                        <div className="flex gap-4 mb-6">
+                            <button
+                                onClick={() => setActiveTab('agents')}
+                                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                                    activeTab === 'agents'
+                                        ? 'bg-blue-500 text-white'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                                }`}
+                            >
+                                AI Agents
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('chat')}
+                                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                                    activeTab === 'chat'
+                                        ? 'bg-blue-500 text-white'
+                                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                                }`}
+                            >
+                                Chat
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Tab Content */}
+                    {activeTab === 'agents' ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {/* AI Agent Cards */}
+                            <div className="glass-effect rounded-lg p-6 hover:scale-105 transition-transform cursor-pointer">
+                                <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">GPT-4</h3>
+                                <p className="text-gray-600 dark:text-gray-300">OpenAI's most advanced model</p>
+                                <div className="mt-4">
+                                    <span className="inline-block px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Available</span>
+                                </div>
+                            </div>
+                            <div className="glass-effect rounded-lg p-6 hover:scale-105 transition-transform cursor-pointer">
+                                <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Claude-3</h3>
+                                <p className="text-gray-600 dark:text-gray-300">Anthropic's powerful AI model</p>
+                                <div className="mt-4">
+                                    <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Available</span>
+                                </div>
+                            </div>
+                            <div className="glass-effect rounded-lg p-6 hover:scale-105 transition-transform cursor-pointer">
+                                <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Gemini</h3>
+                                <p className="text-gray-600 dark:text-gray-300">Google's multimodal AI</p>
+                                <div className="mt-4">
+                                    <span className="inline-block px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">Available</span>
+                                </div>
+                            </div>
+                            <div className="glass-effect rounded-lg p-6 hover:scale-105 transition-transform cursor-pointer">
+                                <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2">Bengali Specialist</h3>
+                                <p className="text-gray-600 dark:text-gray-300">Specialized in Bengali language</p>
+                                <div className="mt-4">
+                                    <span className="inline-block px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded-full">Available</span>
+                                </div>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="h-96">
+                            <Chat />
+                        </div>
+                    )}
+                </main>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            return (
+                <ThemeProvider>
+                    <LanguageProvider>
+                        <div className="min-h-screen p-6">
+                            <Header />
+                            <div className="flex gap-6">
+                                <Sidebar />
+                                <Dashboard />
+                            </div>
+                        </div>
+                    </LanguageProvider>
+                </ThemeProvider>
+            );
+        }
+
+        // Register Service Worker for PWA functionality
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then((registration) => {
+            console.log('ServiceWorker registration successful:', registration);
+            
+            // Request notification permission
+            if ('Notification' in window && Notification.permission === 'default') {
+              Notification.requestPermission();
+            }
+            
+            // Register for background sync
+            if ('sync' in registration) {
+              registration.sync.register('sync-messages').catch(err => {
+                console.log('Background sync registration failed:', err);
+              });
+            }
+            
+            // Register for periodic background sync
+            if ('periodicSync' in registration) {
+              registration.periodicSync.register('update-content', {
+                minInterval: 24 * 60 * 60 * 1000 // 24 hours
+              }).catch(err => {
+                console.log('Periodic sync registration failed:', err);
+              });
+            }
+          })
+          .catch((error) => {
+            console.log('ServiceWorker registration failed:', error);
+          });
+      });
+    }
+
+    // Render the application
+    ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

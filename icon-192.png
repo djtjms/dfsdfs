@@ -1,0 +1,41 @@
+<svg width="192" height="192" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glass" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" />
+      <feComposite in="SourceGraphic" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- Background with glass effect -->
+  <rect width="192" height="192" rx="24" fill="url(#gradient)" opacity="0.9" filter="url(#glass)" />
+  
+  <!-- Bengali text "বাংলা শিখুন" (Learn Bengali) -->
+  <text x="96" y="70" font-family="Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="white">
+    বাংলা
+  </text>
+  <text x="96" y="105" font-family="Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle" fill="white">
+    শিখুন
+  </text>
+  
+  <!-- AI robot icon -->
+  <circle cx="96" cy="140" r="12" fill="white" opacity="0.8" />
+  <circle cx="90" cy="136" r="2" fill="#3b82f6" />
+  <circle cx="102" cy="136" r="2" fill="#3b82f6" />
+  <rect x="92" y="140" width="8" height="2" fill="#3b82f6" />
+  
+  <!-- Circuit pattern -->
+  <g opacity="0.3" stroke="white" stroke-width="1" fill="none">
+    <path d="M20 20 L40 20 L40 40" />
+    <path d="M152 20 L172 20 L172 40" />
+    <path d="M20 172 L40 172 L40 152" />
+    <path d="M152 172 L172 172 L172 152" />
+    <circle cx="40" cy="20" r="3" fill="white" />
+    <circle cx="172" cy="20" r="3" fill="white" />
+    <circle cx="40" cy="172" r="3" fill="white" />
+    <circle cx="172" cy="172" r="3" fill="white" />
+  </g>
+</svg>

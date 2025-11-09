@@ -1,0 +1,51 @@
+{
+  "name": "Banglay Sikhun - AI Agent Dashboard",
+  "short_name": "Banglay Sikhun",
+  "description": "AI-powered Bengali language learning platform with multiple AI agents",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiMzYjgyZjYiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xMiAyQzEzLjEgMiAxNCAyLjkgMTQgNEMxNCA1LjEgMTMuMSA2IDEyIDZDMTAuOSA2IDEwIDUuMSAxMCA0QzEwIDIuOSAxMC45IDIgMTIgMlpNMjEgOVYyMkgyMFY5SDIxWk0xOCA5VjIySDE3VjlIMThaTTE1IDlWMjJIMTRWOUMxNSA5IDE1IDkgMTUgOVpNNiA5VjIySDVWOUg2Wk0zIDlWMjJIMlY5SDNaTTEyIDhDMTQuMiA4IDE2IDkuOCAxNiAxMkMxNiAxNC4yIDE0LjIgMTYgMTIgMTZDOS44IDE2IDggMTQuMiA4IDEyQzggOS44IDkuOCA4IDEyIDhaTTEyIDEwQzEwLjkgMTAgMTAgMTAuOSAxMCAxMkMxMCAxMy4xIDEwLjkgMTQgMTIgMTRDMTMuMSAxNCAxNCAxMy4xIDE0IDEyQzE0IDEwLjkgMTMuMSAxMCAxMiAxMFpNMTIgMThDMTUuMyAxOCAxOCAyMC43IDE4IDI0SDE2QzE2IDIxLjggMTQuMiAyMCAxMiAyMEM5LjggMjAgOCAyMS44IDggMjRINkM2IDIwLjcgOC43IDE4IDEyIDE4WiIvPgo8L3N2Zz4KPC9zdmc+",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iNjQiIGZpbGw9IiMzYjgyZjYiLz4KPHN2ZyB4PSIxMjgiIHk9IjEyOCIgd2lkdGg9IjI1NiIgaGVpZ2h0PSIyNTYiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPgo8cGF0aCBkPSJNMTIgMkMxMy4xIDIgMTQgMi45IDE0IDRDMTQgNS4xIDEzLjEgNiAxMiA2QzEwLjkgNiAxMCA1LjEgMTAgNEMxMCAyLjkgMTAuOSAyIDEyIDJaTTIxIDlWMjJIMjBWOUgyMVpNMTggOVYyMkgyMFY5SDE4Wk0xNSA5VjIySDE0VjlDMTUgOSAxNSA5IDE1IDlaTTYgOVYyMkgyNVY5SDZaTTMgOVYyMkgyVjlIM1pNMTIgOEMxNC4yIDggMTYgOS44IDE2IDEyQzE2IDE0LjIgMTQuMiAxNiAxMiAxNkM5LjggMTYgOCAxNC4yIDggMTJDOCA5LjggOS44IDggMTIgOFpNMTIgMTBDMTAuOSAxMCAxMCAxMC45IDEwIDEyQzEwIDEzLjEgMTAuOSAxNCAxMiAxNEMxMy4xIDE0IDE0IDEzLjEgMTQgMTJDMTQgMTAuOSAxMy4xIDEwIDEyIDEwWk0xMiAxOEMxNS4zIDE4IDE4IDIwLjcgMTggMjRIMTZDMTYgMjEuOCAxNC4yIDIwIDEyIDIwQzkuOCAyMCA4IDIxLjggOCAyNEg2QzYgMjAuNyA4LjcgMTggMTIgMThaIi8+Cjwvc3ZnPgo8L3N2Zz4=",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["education", "productivity"],
+  "screenshots": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTI4MCIgaGVpZ2h0PSI3MjAiIHZpZXdCb3g9IjAgMCAxMjgwIDcyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyODAiIGhlaWdodD0iNzIwIiBmaWxsPSIjZjNmNGY2Ii8+CjxyZWN0IHg9IjEwMCIgeT0iMTAwIiB3aWR0aD0iMTA4MCIgaGVpZ2h0PSI1MjAiIHJ4PSIxNiIgZmlsbD0id2hpdGUiIGZpbGwtb3BhY2l0eT0iMC44IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPHN2ZyB4PSIyMDAiIHk9IjIwMCIgd2lkdGg9Ijg4MCIgaGVpZ2h0PSIzMjAiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzNiODJmNiI+CjxwYXRoIGQ9Ik0xMiAyQzEzLjEgMiAxNCAyLjkgMTQgNEMxNCA1LjEgMTMuMSA2IDEyIDZDMTAuOSA2IDEwIDUuMSAxMCA0QzEwIDIuOSAxMC45IDIgMTIgMlpNMjEgOVYyMkgyMFY5SDIxWk0xOCA5VjIySDE3VjlIMThaTTE1IDlWMjJIMTRWOUMxNSA5IDE1IDkgMTUgOVpNNiA5VjIySDVWOUg2Wk0zIDlWMjJIMlY5SDNaTTEyIDhDMTQuMiA4IDE2IDkuOCAxNiAxMkMxNiAxNC4yIDE0LjIgMTYgMTIgMTZDOS44IDE2IDggMTQuMiA4IDEyQzggOS44IDkuOCA4IDEyIDhaTTEyIDEwQzEwLjkgMTAgMTAgMTAuOSAxMCAxMkMxMCAxMy4xIDEwLjkgMTQgMTIgMTRDMTMuMSAxNCAxNCAxMy4xIDE0IDEyQzE0IDEwLjkgMTMuMSAxMCAxMiAxMFpNMTIgMThDMTUuMyAxOCAxOCAyMC43IDE4IDI0SDE2QzE2IDIxLjggMTQuMiAyMCAxMiAyMEM5LjggMjAgOCAyMS44IDggMjRINkM2IDIwLjcgOC43IDE4IDEyIDE4WiIvPgo8L3N2Zz4KPHN2ZyB4PSI0MDAiIHk9IjQwMCIgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIxMjAiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzZiNzI4MCI+Cjx0ZXh0IHg9IjEyIiB5PSIxNiIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzc0MTUxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CYW5nbGF5IFNpa2h1biAtIEFJIEFnZW50IERhc2hib2FyZDwvdGV4dD4KPC9zdmc+",
+      "sizes": "1280x720",
+      "type": "image/svg+xml",
+      "form_factor": "wide"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chat with AI",
+      "url": "/?tab=chat",
+      "description": "Start chatting with AI agents"
+    },
+    {
+      "name": "AI Agents",
+      "url": "/?tab=agents",
+      "description": "View available AI agents"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
